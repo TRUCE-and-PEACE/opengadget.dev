@@ -1,6 +1,46 @@
+<div align="center">
+
 # opengadget.dev
 
-Zero-sudo, one-line terminal installer platform & catalog built on Cloudflare Pages + Pages Functions.
+### Zero-sudo, one-line terminal installer platform & catalog
+
+[![Website](https://img.shields.io/badge/live-opengadget.dev-b5f23d?style=flat-square&logo=cloudflarepages&logoColor=black)](https://opengadget.dev)
+[![Tools Registry](https://img.shields.io/badge/tools-og--tools-18181b?style=flat-square&logo=github)](https://github.com/TRUCE-and-PEACE/og-tools)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![Zero Sudo](https://img.shields.io/badge/sudo-never%20required-2f7d14?style=flat-square)](#)
+
+<br/>
+
+```text
+                      https://opengadget.dev/<tool>
+                                    │
+                  ┌─────────────────┴─────────────────┐
+                  ▼                                   ▼
+       ┌─────────────────────┐             ┌─────────────────────┐
+       │   Browser / Social  │             │  curl / wget / irm  │
+       └──────────┬──────────┘             └──────────┬──────────┘
+                  ▼                                   ▼
+       ┌─────────────────────┐             ┌─────────────────────┐
+       │  Catalog UI + Docs  │             │  Stage 1 Bootstrap  │
+       │  & Dynamic OG Card  │             │ (OS / Arch / Tools) │
+       └─────────────────────┘             └──────────┬──────────┘
+                                                      ▼
+                                           ┌─────────────────────┐
+                                           │  GitHub Releases    │
+                                           │  -> ~/.local/bin    │
+                                           └─────────────────────┘
+```
+
+</div>
+
+---
+
+> [!TIP]
+> **One URL. Two Brains.** Open `https://opengadget.dev/<tool>` in a browser for docs, OS/shell tabs, and update history — or pipe it in your terminal to install cleanly into `~/.local/bin` with **zero `sudo`**.
+
+---
+
+## Quick Start
 
 ```sh
 # macOS / Linux (sh, bash, zsh)
@@ -10,31 +50,46 @@ curl -sSL opengadget.dev/<tool> | sh
 irm opengadget.dev/<tool> | iex
 ```
 
-## Architecture (2-Repo Setup)
+---
 
-- **[`TRUCE-and-PEACE/og-tools`](https://github.com/TRUCE-and-PEACE/og-tools)** — Tool registry (`<tool>/README.md`, `releases.conf`, `install.sh`, `install.ps1`).
-- **`TRUCE-and-PEACE/opengadget.dev`** (this repo) — Platform frontend, Cloudflare Pages Functions backend, and shared `_webi/` templates:
-  - `frontend/` — React + Vite + Tailwind v4 UI (`https://opengadget.dev`).
-  - `functions/` — Cloudflare Pages Functions:
-    - `functions/[[path]].js` — Browser vs terminal dual-routing and per-tool OpenGraph tag injection.
-    - `functions/api/installers/[pkg].js` — Stage 2 GitHub Releases resolution (edge-cached) and installer rendering.
-  - `_webi/` — Shared Stage 1 bootstrap and Stage 2 base installer templates (`.sh` and `.ps1`).
-  - `scripts/build-catalog.js` — Pulls `TRUCE-and-PEACE/og-tools` at build time (or `OG_TOOLS_DIR` locally), extracts git history (`Listed`, `Updates`, `Latest update`), and generates `catalog.json`, backend registry, and per-tool static OG HTML pages.
+## Key Highlights
+
+- **Zero `sudo` / No Admin Rights:** Installs into `~/.local/opt/<tool>-<tag>/`, links binaries into `~/.local/bin/`, and updates `~/.config/envman/PATH.env` (POSIX) or User `PATH` (Windows).
+- **Cross-OS Package Managers First:** Highlights universal commands (`npm`, `pip`, `uv`, `cargo`, `go`) first when available, alongside `curl`, `bash`, `zsh`, `wget`, `PowerShell`, and `brew`.
+- **Dual-Routing on Cloudflare Edge:** Single Cloudflare Pages deployment serving static UI (`dist/`) + edge Functions (`functions/`).
+- **Git-Driven Registry:** No database. Tools live in [`TRUCE-and-PEACE/og-tools`](https://github.com/TRUCE-and-PEACE/og-tools); merging a PR triggers an automatic rebuild in ~30s.
+- **Hardened by Default:** Strict slug/version allowlists, GitHub-only HTTPS download host allowlist, safe shell/PowerShell quoting, HTML-escaped OpenGraph tags, and security headers.
+
+---
+
+## Repository Structure
+
+| Path | Purpose |
+| :--- | :--- |
+| `frontend/` | React + Vite + Tailwind v4 web UI (`https://opengadget.dev`) |
+| `functions/` | Cloudflare Pages Functions (`[[path]].js` dual-router + `api/installers/[pkg].js` release resolver) |
+| `_templates/` | Shared Stage 1 bootstrap and Stage 2 base installer templates (`.sh` & `.ps1`) |
+| `scripts/` | `build-catalog.js` (pulls `og-tools`, extracts git history, generates `catalog.json` & OG pages) + `verify.mjs` |
+
+---
 
 ## Local Development
 
 ```sh
 npm install
 npm run build
+npm run typecheck
 npm run verify
 ```
 
-To preview locally with Cloudflare Pages Functions:
+Preview locally with Cloudflare Pages Functions:
 
 ```sh
 npx wrangler pages dev dist
 ```
 
+---
+
 ## License
 
-MIT
+MIT © [TRUCE & PEACE](https://github.com/TRUCE-and-PEACE)

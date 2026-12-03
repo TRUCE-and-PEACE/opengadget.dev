@@ -1,4 +1,4 @@
-import { WEBI_TEMPLATES } from './registry.js'
+import { INSTALLER_TEMPLATES } from './registry.js'
 
 const CONTROL_CHARS = /[\0\r\n]/
 
@@ -24,7 +24,7 @@ function replacePlaceholders(template, vars) {
 
 export function renderBootstrap({ host, slug, version, kind }) {
   const q = kind === 'ps1' ? quotePs1 : quoteSh
-  const tpl = kind === 'ps1' ? WEBI_TEMPLATES.bootstrapPs1 : WEBI_TEMPLATES.bootstrapSh
+  const tpl = kind === 'ps1' ? INSTALLER_TEMPLATES.bootstrapPs1 : INSTALLER_TEMPLATES.bootstrapSh
   return replacePlaceholders(tpl, {
     WEBI_HOST: q(host),
     WEBI_PKG: q(slug),
@@ -34,7 +34,7 @@ export function renderBootstrap({ host, slug, version, kind }) {
 
 export function renderInstaller({ host, slug, version, tag, pkgUrl, toolEntry, kind }) {
   const q = kind === 'ps1' ? quotePs1 : quoteSh
-  const tpl = kind === 'ps1' ? WEBI_TEMPLATES.templatePs1 : WEBI_TEMPLATES.templateSh
+  const tpl = kind === 'ps1' ? INSTALLER_TEMPLATES.templatePs1 : INSTALLER_TEMPLATES.templateSh
   const pkgScript = kind === 'ps1' ? toolEntry.installPs1 : toolEntry.installSh
 
   return replacePlaceholders(tpl, {

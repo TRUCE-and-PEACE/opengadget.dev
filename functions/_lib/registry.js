@@ -1,4 +1,4 @@
-import { REGISTRY, WEBI_TEMPLATES } from './generated-registry.js'
+import { INSTALLER_TEMPLATES, REGISTRY } from './generated-registry.js'
 
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const VERSION_RE = /^(stable|latest|beta|[vV]?[0-9]+(\.[0-9]+){0,3}(-[a-zA-Z0-9._-]+)?)$/
@@ -39,5 +39,5 @@ export function getTool(slug) {
   return validateSlug(slug) ? REGISTRY[slug] : null
 }
 
-export { REGISTRY, WEBI_TEMPLATES }
+export { INSTALLER_TEMPLATES, REGISTRY }
 
