@@ -9,29 +9,29 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Zero Sudo](https://img.shields.io/badge/sudo-never%20required-2f7d14?style=flat-square)](#)
 
+</div>
+
 <br/>
 
 ```text
                       https://opengadget.dev/<tool>
-                                    │
-                  ┌─────────────────┴─────────────────┐
-                  ▼                                   ▼
-       ┌─────────────────────┐             ┌─────────────────────┐
-       │   Browser / Social  │             │  curl / wget / irm  │
-       └──────────┬──────────┘             └──────────┬──────────┘
-                  ▼                                   ▼
-       ┌─────────────────────┐             ┌─────────────────────┐
-       │  Catalog UI + Docs  │             │  Stage 1 Bootstrap  │
-       │  & Dynamic OG Card  │             │ (OS / Arch / Tools) │
-       └─────────────────────┘             └──────────┬──────────┘
-                                                      ▼
-                                           ┌─────────────────────┐
-                                           │  GitHub Releases    │
-                                           │  -> ~/.local/bin    │
-                                           └─────────────────────┘
+                                    |
+                  +-----------------+-----------------+
+                  v                                   v
+       +---------------------+             +---------------------+
+       |   Browser / Social  |             |  curl / wget / irm  |
+       +----------+----------+             +----------+----------+
+                  v                                   v
+       +---------------------+             +---------------------+
+       |  Catalog UI + Docs  |             |  Stage 1 Bootstrap  |
+       |  & Dynamic OG Card  |             | (OS / Arch / Tools) |
+       +---------------------+             +----------+----------+
+                                                      v
+                                           +---------------------+
+                                           |   GitHub Releases   |
+                                           |   -> ~/.local/bin   |
+                                           +---------------------+
 ```
-
-</div>
 
 ---
 
