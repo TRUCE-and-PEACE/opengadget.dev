@@ -122,8 +122,22 @@ export function Detail({ tool, initialVersion }: { tool: Tool; initialVersion?: 
           : m === 'zsh'
             ? `curl -sSL opengadget.dev/${spec} | zsh`
             : installCmd(tool.name, os, version)
+  const updateCmd = crossHit
+    ? crossHit.updateCmd()
+    : m === 'brew'
+      ? `brew upgrade ${tool.brew}`
+      : m === 'wget'
+        ? `wget -qO- opengadget.dev/${tool.name} | sh`
+        : m === 'bash'
+          ? `curl -sSL opengadget.dev/${tool.name} | bash`
+          : m === 'zsh'
+            ? `curl -sSL opengadget.dev/${tool.name} | zsh`
+            : installCmd(tool.name, os)
   const win = os === 'windows'
   const verSuffix = version === 'stable' || version === 'beta' ? tool.version : version
+  const uninstallCmd = win
+    ? `Remove-Item -Recurse $env:USERPROFILE\\.local\\opt\\${tool.name}-${verSuffix}`
+    : `rm -rf ~/.local/opt/${tool.name}-${verSuffix}`
   const paths = win
     ? [`%USERPROFILE%\\.local\\bin\\${tool.name}.cmd`, `%USERPROFILE%\\.local\\opt\\${tool.name}-${verSuffix}\\`, '%USERPROFILE%\\.config\\envman\\PATH.env']
     : [`~/.local/bin/${tool.name}`, `~/.local/opt/${tool.name}-${verSuffix}/`, '~/.config/envman/PATH.env']
@@ -169,8 +183,9 @@ export function Detail({ tool, initialVersion }: { tool: Tool; initialVersion?: 
       </header>
 
       <section aria-label="Install" className="mt-10 rounded-xl border border-line bg-panel p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+        <div className="flex flex-wrap items-center gap-2.5 pb-3">
           <Tabs value={os} onChange={setOs} options={OS3} size="sm" />
+          <span aria-hidden="true" className="hidden h-5 w-px bg-line sm:block" />
           <Tabs value={m} onChange={setMethod} options={methods} size="sm" />
         </div>
         <CommandLine cmd={cmd} />
@@ -187,13 +202,17 @@ export function Detail({ tool, initialVersion }: { tool: Tool; initialVersion?: 
             <>
               <h2 className="text-xl font-semibold tracking-tight">Cheat sheet &amp; usage</h2>
               <div className="mt-5 space-y-6">
-                {cheat.map((b, i) => (
-                  <div key={i}>
-                    {b.h && <h3 className="mb-2 font-semibold">{b.h}</h3>}
-                    {b.p && <p className="mb-3 text-muted">{b.p}</p>}
-                    {b.code && <CodeBlock code={b.code} />}
-                  </div>
-                ))}
+                {cheat.map((b, i) => {
+                  if (!b.h && !b.p && b.code && cheat[i - 1]?.h?.trim().toLowerCase() === 'update') return null
+                  const code = b.h?.trim().toLowerCase() === 'update' ? updateCmd : b.code
+                  return (
+                    <div key={i}>
+                      {b.h && <h3 className="mb-2 font-semibold">{b.h}</h3>}
+                      {b.p && <p className="mb-3 text-muted">{b.p}</p>}
+                      {code && <CodeBlock code={code} />}
+                    </div>
+                  )
+                })}
               </div>
             </>
           )}
@@ -210,9 +229,14 @@ export function Detail({ tool, initialVersion }: { tool: Tool; initialVersion?: 
           </ul>
           <div className="mt-5 border-t border-line pt-4">
             <p className="text-xs text-faint">Uninstall</p>
-            <p className="mt-1 text-sm text-muted">
-              Delete the paths above. <code className="font-mono text-fg">{win ? `rm -r ~\\.local\\opt\\${tool.name}-${verSuffix}` : `rm -rf ~/.local/opt/${tool.name}-${verSuffix}`}</code>
-            </p>
+            <p className="mt-1 text-sm text-muted">Delete the paths above, or run:</p>
+            <code
+              tabIndex={0}
+              aria-label="Uninstall command"
+              className="no-scrollbar mt-2 block w-full overflow-x-auto rounded-lg border border-line bg-bg px-3 py-2 font-mono text-xs whitespace-nowrap select-all text-fg focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {uninstallCmd}
+            </code>
           </div>
           {tool.listedAt && (
             <div className="mt-5 border-t border-line pt-4">

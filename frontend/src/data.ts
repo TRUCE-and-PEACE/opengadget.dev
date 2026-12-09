@@ -41,13 +41,14 @@ export const installCmd = (tool: string, os: Os, version = '') => {
   return os === 'windows' ? `irm ${HOST}/${t} | iex` : `curl -sSL ${HOST}/${t} | sh`
 }
 
-export function getCrossOsMethods(tool: Tool): { id: CrossOsMethod; label: string; cmd: (ver?: string) => string }[] {
-  const list: { id: CrossOsMethod; label: string; cmd: (ver?: string) => string }[] = []
+export function getCrossOsMethods(tool: Tool): { id: CrossOsMethod; label: string; cmd: (ver?: string) => string; updateCmd: () => string }[] {
+  const list: { id: CrossOsMethod; label: string; cmd: (ver?: string) => string; updateCmd: () => string }[] = []
   if (tool.npm) {
     list.push({
       id: 'npm',
       label: 'npm',
       cmd: (v) => `npm install -g ${tool.npm}${v ? '@' + v.replace(/^v/, '') : ''}`,
+      updateCmd: () => `npm update -g ${tool.npm}`,
     })
   }
   if (tool.pip) {
@@ -55,6 +56,7 @@ export function getCrossOsMethods(tool: Tool): { id: CrossOsMethod; label: strin
       id: 'pip',
       label: 'pip',
       cmd: (v) => `pip install ${tool.pip}${v ? '==' + v.replace(/^v/, '') : ''}`,
+      updateCmd: () => `pip install --upgrade ${tool.pip!.replace(/[=<>!~].*$/, '')}`,
     })
   }
   if (tool.uv) {
@@ -62,6 +64,7 @@ export function getCrossOsMethods(tool: Tool): { id: CrossOsMethod; label: strin
       id: 'uv',
       label: 'uv',
       cmd: (v) => `uv tool install ${tool.uv}${v ? '==' + v.replace(/^v/, '') : ''}`,
+      updateCmd: () => `uv tool upgrade ${tool.uv!.replace(/[=<>!~].*$/, '')}`,
     })
   }
   if (tool.cargo) {
@@ -69,6 +72,7 @@ export function getCrossOsMethods(tool: Tool): { id: CrossOsMethod; label: strin
       id: 'cargo',
       label: 'cargo',
       cmd: (v) => `cargo install ${tool.cargo}${v ? ' --version ' + v.replace(/^v/, '') : ''}`,
+      updateCmd: () => `cargo install ${tool.cargo} --force`,
     })
   }
   if (tool.go) {
@@ -76,6 +80,7 @@ export function getCrossOsMethods(tool: Tool): { id: CrossOsMethod; label: strin
       id: 'go',
       label: 'go',
       cmd: (v) => `go install ${tool.go}@${v || 'latest'}`,
+      updateCmd: () => `go install ${tool.go}@latest`,
     })
   }
   return list
