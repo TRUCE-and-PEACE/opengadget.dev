@@ -17,18 +17,18 @@ export function Home({ q, onResetSearch }: { q: string; onResetSearch: () => voi
   }, [q])
 
   const heroTool = '<tool>'
-  const heroHint = 'replace <tool> with any tool name'
+  const heroHint = 'Replace <tool> with the package name (without brackets)'
 
   return (
     <>
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 pt-16 pb-14 sm:pt-24 sm:pb-20">
-          <p className="font-mono text-xs tracking-wider text-accent uppercase">No sudo · No package manager bloat · One command</p>
+          <p className="font-mono text-xs tracking-wider text-accent uppercase">No sudo. No bloat. Just one command.</p>
           <h1 className="mt-4 max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
             Install any dev tool with one line.
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted">
-            Every tool lands in your home folder at <code className="font-mono text-fg">~/.local/bin</code>. No root, no daemons, nothing to uninstall but a folder.
+            Every tool lands in your home folder at <code className="font-mono text-fg">~/.local/bin</code>. No root, no background daemons: to uninstall, just delete the directory.
           </p>
           <div className="mt-10 max-w-2xl rounded-xl border border-line bg-panel p-3">
             <div className="flex items-center justify-between gap-3 px-1 pb-3">
@@ -46,7 +46,7 @@ export function Home({ q, onResetSearch }: { q: string; onResetSearch: () => voi
         </p>
         <div className="mt-4">
           {list.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={`grid gap-3 sm:grid-cols-2 ${list.length === 2 || list.length === 4 ? '' : 'lg:grid-cols-3'}`}>
               {list.map((t) => (
                 <ToolCard key={t.name} tool={t} os={os} />
               ))}
@@ -64,7 +64,7 @@ export function Home({ q, onResetSearch }: { q: string; onResetSearch: () => voi
             {[
               ['Pick a tool', 'Browse or search the catalog above.'],
               ['Run one command', 'curl on macOS and Linux, irm on Windows.'],
-              ['It lands in ~/.local/bin', 'Added to your PATH. No sudo, ever.'],
+              ['Installed locally in your PATH', 'Added to your PATH. No sudo, ever.'],
             ].map(([t, d], i) => (
               <li key={t} className="bg-panel p-6">
                 <span className="font-mono text-sm text-accent">0{i + 1}</span>

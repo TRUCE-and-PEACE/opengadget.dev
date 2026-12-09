@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { TOOLS_REPO, primaryInstallCmd, type Os, type Tool } from './data'
+import { TOOLS_REPO, installCmd, type Os, type Tool } from './data'
 
 export const go = (path: string) => {
   history.pushState(null, '', path)
@@ -137,7 +137,11 @@ export const Monogram = ({ name, size = 'md' }: { name: string; size?: 'md' | 'l
 export function CommandLine({ cmd, compact }: { cmd: string; compact?: boolean }) {
   return (
     <div className={`flex items-center gap-3 rounded-lg border border-line bg-bg ${compact ? 'py-1 pr-1 pl-3' : 'py-2 pr-2 pl-4'}`}>
-      <code className={`no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono whitespace-nowrap select-all text-fg ${compact ? 'truncate text-xs' : 'text-sm sm:text-base'}`}>
+      <code
+        tabIndex={0}
+        aria-label="Install command"
+        className={`no-scrollbar min-w-0 flex-1 overflow-x-auto rounded font-mono whitespace-nowrap select-all text-fg focus-visible:outline-2 focus-visible:outline-accent ${compact ? 'truncate text-xs' : 'text-sm sm:text-base'}`}
+      >
         <span className="text-accent select-none">$ </span>
         {cmd}
       </code>
@@ -147,9 +151,9 @@ export function CommandLine({ cmd, compact }: { cmd: string; compact?: boolean }
 }
 
 export function ToolCard({ tool, os, hover }: { tool: Tool; os: Os; hover?: boolean }) {
-  const cmd = primaryInstallCmd(tool, os)
+  const cmd = installCmd(tool.name, os)
   return (
-    <div className={`relative flex flex-col gap-4 rounded-xl border bg-panel p-4 transition-colors has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent ${hover ? 'border-fg' : 'border-line hover:border-fg'}`}>
+    <div className={`group relative flex flex-col gap-4 rounded-xl border bg-panel p-4 transition-colors has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent ${hover ? 'border-fg' : 'border-line hover:border-fg'}`}>
       <div className="min-w-0">
         <div className="flex items-center justify-between gap-2">
           <h3 className="truncate font-mono font-semibold">
@@ -171,6 +175,10 @@ export function ToolCard({ tool, os, hover }: { tool: Tool; os: Os; hover?: bool
       )}
       <div className="relative z-[1] mt-auto">
         <CommandLine cmd={cmd} compact />
+      </div>
+      <div className="flex items-center justify-end gap-1 font-mono text-xs text-muted transition-colors group-hover:text-fg">
+        <span>View tool</span>
+        {Icon.arrow}
       </div>
     </div>
   )
